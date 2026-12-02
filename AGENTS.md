@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Percent maths (totals, the 100% cap, input cleaning) lives in `src/lib/percent-strips.ts` with tests in `src/test/percent-strips.test.ts`; components only render. Why: the rules stay testable without a browser.
+- Block values are stored once per block size, never per block. Why: every block of one size must always show the same value.
+- Block widths are plain percentages of one shared full-width container, with no flex gap. Why: gaps or side padding break the proportions between the wall and the strips.
+- Each block size has its own `--block-<size>` color token in `src/styles.css`. Why: sizes must stay visually distinct and restylable in one place.

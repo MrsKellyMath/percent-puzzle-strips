@@ -70,29 +70,41 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --color-block-100: var(--block-100);
+  --color-block-100-foreground: var(--block-100-foreground);
+  --color-block-50: var(--block-50);
+  --color-block-50-foreground: var(--block-50-foreground);
+  --color-block-25: var(--block-25);
+  --color-block-25-foreground: var(--block-25-foreground);
+  --color-block-10: var(--block-10);
+  --color-block-10-foreground: var(--block-10-foreground);
+  --color-block-1: var(--block-1);
+  --color-block-1-foreground: var(--block-1-foreground);
 }
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --background: oklch(0.975 0.015 85);
+  --foreground: oklch(0.24 0.04 270);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --card-foreground: oklch(0.24 0.04 270);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
+  --primary: oklch(0.42 0.17 270);
   --primary-foreground: oklch(0.984 0.003 247.858);
   --secondary: oklch(0.968 0.007 247.896);
   --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
+  --muted: oklch(0.94 0.02 85);
+  --muted-foreground: oklch(0.45 0.04 270);
+  --accent: oklch(0.93 0.04 270);
   --accent-foreground: oklch(0.208 0.042 265.755);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --border: oklch(0.86 0.03 85);
+  --input: oklch(0.8 0.03 85);
+  --ring: oklch(0.55 0.17 270);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -106,6 +118,17 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
+  /* One color per block size, so a 10% block never looks like a 50% block. */
+  --block-100: oklch(0.42 0.17 270);
+  --block-100-foreground: oklch(0.985 0.01 85);
+  --block-50: oklch(0.7 0.18 32);
+  --block-50-foreground: oklch(0.2 0.05 30);
+  --block-25: oklch(0.86 0.16 92);
+  --block-25-foreground: oklch(0.24 0.05 90);
+  --block-10: oklch(0.74 0.15 165);
+  --block-10-foreground: oklch(0.2 0.05 165);
+  --block-1: oklch(0.52 0.21 325);
+  --block-1-foreground: oklch(0.985 0.01 85);
 }
 
 .dark {
@@ -152,5 +175,36 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
   }
+}
+
+/* Chunky "wooden block" edge on every percent block. */
+@utility block-face {
+  box-shadow:
+    inset 0 -4px 0 color-mix(in oklab, black 16%, transparent),
+    inset 0 2px 0 color-mix(in oklab, white 22%, transparent);
+}
+
+/* One hundred 1% blocks, drawn as stripes so each stays exactly 1% wide. */
+@utility one-percent-row {
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--block-1) 0,
+    var(--block-1) calc(1% - 1px),
+    transparent calc(1% - 1px),
+    transparent 1%
+  );
+}
+
+/* Empty strip with a faint mark every 10%. */
+@utility strip-track {
+  background-color: var(--muted);
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(10% - 1px),
+    var(--border) calc(10% - 1px),
+    var(--border) 10%
+  );
 }
