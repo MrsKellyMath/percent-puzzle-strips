@@ -4,12 +4,13 @@ import { Eye, EyeOff, Plus, RotateCcw, Trash2, Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   BENCHMARKS,
+  applyValue,
   cleanInput,
   fits,
   stripPercent,
   stripValue,
   type Benchmark,
-  type BlockValues,
+  type ValueState,
 } from "@/lib/percent-strips";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +26,7 @@ const WALL_ROWS = [100, 50, 25, 10] as const;
 
 type Strip = { id: number; blocks: Benchmark[] };
 type Drag = { pct: Benchmark; x: number; y: number; width: number; over: number | null };
-type Editing = { pct: Benchmark; key: string };
+type Editing = { pct: Benchmark; key: string; draft: string };
 
 function stripAt(x: number, y: number): number | null {
   const el = document.elementFromPoint(x, y)?.closest("[data-strip-id]");
@@ -35,7 +36,9 @@ function stripAt(x: number, y: number): number | null {
 
 export function PercentStrips() {
   const [unit, setUnit] = useState("cookies");
-  const [values, setValues] = useState<BlockValues>({});
+  const [valueState, setValueState] = useState<ValueState>({ values: {}, standard: null });
+  const { values, standard } = valueState;
+  const [valueError, setValueError] = useState<string | null>(null);
   const [strips, setStrips] = useState<Strip[]>([{ id: 1, blocks: [] }]);
   const [showTotals, setShowTotals] = useState(true);
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -63,8 +66,31 @@ export function PercentStrips() {
     }, 16);
   };
 
-  const setValue = (pct: Benchmark, text: string) =>
-    setValues((v) => ({ ...v, [pct]: cleanInput(text) }));
+  const startEditing = (pct: Benchmark, key: string) => {
+    setValueError(null);
+    setEditing({ pct, key, draft: values[pct] ?? "" });
+  };
+
+  // The first number typed is the standard. Any other block has to agree with it.
+  const finishEditing = (save: boolean) => {
+    if (!editing) return;
+    setEditing(null);
+    if (!save || editing.draft === (values[editing.pct] ?? "")) return;
+    const next = applyValue(valueState, editing.pct, editing.draft);
+    if (next.rejected && standard !== null) {
+      setValueError(
+        `${editing.draft} doesn't work on a ${editing.pct}% block. You said ${standard}% is ${values[standard] ?? ""} ${unit}. Work out what ${editing.pct}% must be and try again.`,
+      );
+      return;
+    }
+    const dropped = Object.keys(values).length > Object.keys(next.values).length;
+    setValueError(
+      dropped && next.standard !== null
+        ? "You changed your starting number, so the blocks that no longer match were cleared."
+        : null,
+    );
+    setValueState({ values: next.values, standard: next.standard });
+  };
 
   const addBlock = (stripId: number, pct: Benchmark) => {
     const strip = strips.find((s) => s.id === stripId);
@@ -85,7 +111,8 @@ export function PercentStrips() {
   };
 
   const startOver = () => {
-    setValues({});
+    setValueState({ values: {}, standard: null });
+    setValueError(null);
     setStrips([{ id: nextId.current++, blocks: [] }]);
     setNotice(null);
     setEditing(null);
@@ -152,13 +179,13 @@ export function PercentStrips() {
         )}
         {...dragProps(pct)}
         onClick={() => {
-          if (!moved.current && !isEditing) setEditing({ pct, key });
+          if (!moved.current && !isEditing) startEditing(pct, key);
         }}
         onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
           if (e.target !== e.currentTarget) return;
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            setEditing({ pct, key });
+            startEditing(pct, key);
           }
         }}
       >
@@ -170,11 +197,12 @@ export function PercentStrips() {
             autoFocus
             inputMode="decimal"
             aria-label={`Value of each ${pct}% block`}
-            value={value}
-            onChange={(e) => setValue(pct, e.target.value)}
-            onBlur={() => setEditing(null)}
+            value={editing.draft}
+            onChange={(e) => setEditing({ pct, key, draft: cleanInput(e.target.value) })}
+            onBlur={() => finishEditing(true)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === "Escape") setEditing(null);
+              if (e.key === "Enter") finishEditing(true);
+              if (e.key === "Escape") finishEditing(false);
             }}
             className="w-full max-w-24 border-b-2 border-current bg-transparent text-center font-display text-base leading-tight font-semibold outline-hidden"
           />
@@ -224,8 +252,14 @@ export function PercentStrips() {
           Benchmark blocks
         </h2>
         <p className="text-sm text-muted-foreground">
-          Tap a block to type its value. Every block of the same size shows it.
+          Tap a block to type its value. Every block of the same size shows it. The first number
+          you type is your starting number, and every other block has to match it.
         </p>
+        {standard !== null && (
+          <p className="mt-1 text-sm font-semibold" data-testid="starting-number">
+            Starting number: {standard}% is {values[standard]} {unit}
+          </p>
+        )}
 
         <div ref={wallRef} className="mt-3">
           {WALL_ROWS.map((pct) => (
@@ -414,6 +448,23 @@ export function PercentStrips() {
           </Button>
         )}
       </section>
+
+      {valueError && (
+        <div
+          role="alert"
+          className="fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-xl grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-lg bg-destructive px-4 py-3 text-sm font-semibold text-destructive-foreground shadow-xl"
+        >
+          <p className="min-w-0">{valueError}</p>
+          <button
+            type="button"
+            aria-label="Close message"
+            onClick={() => setValueError(null)}
+            className="shrink-0 rounded-sm focus-visible:ring-3 focus-visible:ring-current focus-visible:outline-hidden"
+          >
+            <X className="size-5" />
+          </button>
+        </div>
+      )}
 
       {drag && (
         <div

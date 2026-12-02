@@ -48,3 +48,58 @@ export function stripValue(blocks: readonly Benchmark[], values: BlockValues): n
   }
   return Math.round(total * 1e6) / 1e6;
 }
+
+/** The typed values plus the block size typed first, which every other value must agree with. */
+export type ValueState = { values: BlockValues; standard: Benchmark | null };
+
+/** True when `value` on a `pct` block agrees with `standardValue` on a `standardPct` block. */
+export function matchesStandard(
+  standardPct: Benchmark,
+  standardValue: number,
+  pct: Benchmark,
+  value: number,
+): boolean {
+  const expected = (standardValue * pct) / standardPct;
+  return Math.abs(expected - value) <= 1e-9 * Math.max(1, Math.abs(expected));
+}
+
+/**
+ * Types `text` on the `pct` blocks. The first value typed becomes the standard; a value on
+ * another size that disagrees with it is rejected and nothing changes. Retyping the standard
+ * keeps only the other values that still agree, and emptying it starts again.
+ */
+export function applyValue(
+  state: ValueState,
+  pct: Benchmark,
+  text: string,
+): ValueState & { rejected: boolean } {
+  const clean = cleanInput(text).replace(/\.$/, "");
+  const value = parseValue(clean);
+  const standard = state.standard;
+  const standardValue = standard === null ? null : parseValue(state.values[standard]);
+
+  if (value === null) {
+    if (standard === null || standardValue === null || pct === standard) {
+      return { values: {}, standard: null, rejected: false };
+    }
+    const values = { ...state.values };
+    delete values[pct];
+    return { values, standard, rejected: false };
+  }
+
+  if (standard === null || standardValue === null || pct === standard) {
+    const values: BlockValues = { [pct]: clean };
+    for (const other of BENCHMARKS) {
+      const otherText = state.values[other];
+      const otherValue = parseValue(otherText);
+      if (other === pct || otherText === undefined || otherValue === null) continue;
+      if (matchesStandard(pct, value, other, otherValue)) values[other] = otherText;
+    }
+    return { values, standard: pct, rejected: false };
+  }
+
+  if (!matchesStandard(standard, standardValue, pct, value)) {
+    return { ...state, rejected: true };
+  }
+  return { values: { ...state.values, [pct]: clean }, standard, rejected: false };
+}
