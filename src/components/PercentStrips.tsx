@@ -1,7 +1,9 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Eye, EyeOff, Plus, RotateCcw, Trash2, Undo2, X } from "lucide-react";
 
+import { ChallengePanel } from "@/components/ChallengePanel";
 import { Button } from "@/components/ui/button";
+import { questionText, type Challenge } from "@/lib/challenges";
 import {
   BENCHMARKS,
   applyValue,
@@ -39,6 +41,7 @@ export function PercentStrips() {
   const [valueState, setValueState] = useState<ValueState>({ values: {}, standard: null });
   const { values, standard } = valueState;
   const [valueError, setValueError] = useState<string | null>(null);
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [strips, setStrips] = useState<Strip[]>([{ id: 1, blocks: [] }]);
   const [showTotals, setShowTotals] = useState(true);
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -116,6 +119,13 @@ export function PercentStrips() {
     setStrips([{ id: nextId.current++, blocks: [] }]);
     setNotice(null);
     setEditing(null);
+  };
+
+  // A new challenge is a new problem, so the blocks and strips start empty.
+  const changeChallenge = (next: Challenge | null) => {
+    startOver();
+    if (next) setUnit(next.unit);
+    setChallenge(next);
   };
 
   // Dragging: a block follows the pointer and lands on whichever strip is under it.
@@ -247,6 +257,8 @@ export function PercentStrips() {
         </div>
       </header>
 
+      <ChallengePanel challenge={challenge} valueState={valueState} onChallenge={changeChallenge} />
+
       <section aria-labelledby="blocks-heading" className="mt-8">
         <h2 id="blocks-heading" className="font-display text-xl font-semibold">
           Benchmark blocks
@@ -299,6 +311,11 @@ export function PercentStrips() {
             <p className="text-sm text-muted-foreground">
               Drag blocks onto a strip to join them. Tap a block on a strip to take it off.
             </p>
+            {challenge && (
+              <p className="mt-1 text-sm font-semibold" data-testid="challenge-reminder">
+                Challenge: {questionText(challenge)}
+              </p>
+            )}
           </div>
           <Button variant="outline" size="sm" onClick={() => setShowTotals((s) => !s)}>
             {showTotals ? <EyeOff /> : <Eye />}
