@@ -1,6 +1,6 @@
 // Pure maths for the percent strips manipulative. Kept free of React so it can be unit tested.
 
-export const BENCHMARKS = [100, 50, 25, 10, 1] as const;
+export const BENCHMARKS = [100, 50, 25, 10, 5, 1] as const;
 export type Benchmark = (typeof BENCHMARKS)[number];
 
 /** One typed value per block size: every block of that size shows the same value. */
@@ -52,26 +52,76 @@ export function stripValue(blocks: readonly Benchmark[], values: BlockValues): n
 /** The typed values plus the block size typed first, which every other value must agree with. */
 export type ValueState = { values: BlockValues; standard: Benchmark | null };
 
-/** True when `value` on a `pct` block agrees with `standardValue` on a `standardPct` block. */
+/** True when `value` for `pct` percent agrees with `standardValue` for `standardPct` percent. */
 export function matchesStandard(
-  standardPct: Benchmark,
+  standardPct: number,
   standardValue: number,
-  pct: Benchmark,
+  pct: number,
   value: number,
 ): boolean {
   const expected = (standardValue * pct) / standardPct;
   return Math.abs(expected - value) <= 1e-9 * Math.max(1, Math.abs(expected));
 }
 
+/** Something the student has stated: `percent`% is `value`. */
+export type Fact = { percent: number; value: number };
+
+export function agrees(known: Fact, percent: number, value: number): boolean {
+  return matchesStandard(known.percent, known.value, percent, value);
+}
+
+/** Blocks joined on a strip, with the total the student typed for the whole stack ("" for none). */
+export type Stack = { blocks: readonly Benchmark[]; label: string };
+
+/** The labelled stacks as facts, e.g. four 10% blocks labelled 28 says 40% is 28. */
+export function stackFacts(stacks: readonly Stack[]): Fact[] {
+  const facts: Fact[] = [];
+  for (const stack of stacks) {
+    const value = parseValue(stack.label);
+    if (value !== null && stack.blocks.length > 0) {
+      facts.push({ percent: stripPercent(stack.blocks), value });
+    }
+  }
+  return facts;
+}
+
+/** The first thing already stated that a new value disagrees with, or null when it fits. */
+export function conflictWith(
+  state: ValueState,
+  stacks: readonly Fact[],
+  percent: number,
+  value: number,
+): Fact | null {
+  const standardValue = state.standard === null ? null : parseValue(state.values[state.standard]);
+  const known =
+    state.standard !== null && standardValue !== null
+      ? [{ percent: state.standard, value: standardValue }, ...stacks]
+      : stacks;
+  return known.find((fact) => !agrees(fact, percent, value)) ?? null;
+}
+
+export type SplitPlan = { kind: "equal"; size: Benchmark; count: number } | { kind: "mixed" };
+
+/** How a labelled stack shares its total: equal groups when every block is the same size. */
+export function splitPlan(blocks: readonly Benchmark[]): SplitPlan | null {
+  const first = blocks[0];
+  if (first === undefined) return null;
+  return blocks.every((b) => b === first)
+    ? { kind: "equal", size: first, count: blocks.length }
+    : { kind: "mixed" };
+}
+
 /**
  * Types `text` on the `pct` blocks. The first value typed becomes the standard; a value on
  * another size that disagrees with it is rejected and nothing changes. Retyping the standard
- * keeps only the other values that still agree, and emptying it starts again.
+ * keeps only the other values that still agree, and emptying it starts again. Before any
+ * block has a value, the first one typed must agree with every labelled stack in `stacks`.
  */
 export function applyValue(
   state: ValueState,
   pct: Benchmark,
   text: string,
+  stacks: readonly Fact[] = [],
 ): ValueState & { rejected: boolean } {
   const clean = cleanInput(text).replace(/\.$/, "");
   const value = parseValue(clean);
@@ -88,6 +138,10 @@ export function applyValue(
   }
 
   if (standard === null || standardValue === null || pct === standard) {
+    const fresh = standard === null || standardValue === null;
+    if (fresh && stacks.some((fact) => !agrees(fact, pct, value))) {
+      return { ...state, rejected: true };
+    }
     const values: BlockValues = { [pct]: clean };
     for (const other of BENCHMARKS) {
       const otherText = state.values[other];

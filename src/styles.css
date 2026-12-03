@@ -80,6 +80,8 @@
   --color-block-25-foreground: var(--block-25-foreground);
   --color-block-10: var(--block-10);
   --color-block-10-foreground: var(--block-10-foreground);
+  --color-block-5: var(--block-5);
+  --color-block-5-foreground: var(--block-5-foreground);
   --color-block-1: var(--block-1);
   --color-block-1-foreground: var(--block-1-foreground);
 }
@@ -127,6 +129,8 @@
   --block-25-foreground: oklch(0.24 0.05 90);
   --block-10: oklch(0.74 0.15 165);
   --block-10-foreground: oklch(0.2 0.05 165);
+  --block-5: oklch(0.8 0.11 230);
+  --block-5-foreground: oklch(0.22 0.05 240);
   --block-1: oklch(0.52 0.21 325);
   --block-1-foreground: oklch(0.985 0.01 85);
 }

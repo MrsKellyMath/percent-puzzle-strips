@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { applyValue, cleanInput, fits, stripPercent, stripValue } from "@/lib/percent-strips";
+import {
+  BENCHMARKS,
+  applyValue,
+  cleanInput,
+  conflictWith,
+  fits,
+  splitPlan,
+  stackFacts,
+  stripPercent,
+  stripValue,
+} from "@/lib/percent-strips";
 
 describe("percent strips", () => {
   it("three 10% blocks worth 5 each make 30% and 15", () => {
@@ -51,5 +61,42 @@ describe("percent strips", () => {
       rejected: false,
     });
     expect(applyValue(state, 10, "")).toEqual({ values: {}, standard: null, rejected: false });
+  });
+
+  it("has a 5% block that follows the same rules", () => {
+    expect(BENCHMARKS).toContain(5);
+    const tens = applyValue({ values: {}, standard: null }, 10, "7");
+    expect(applyValue(tens, 5, "3.5").rejected).toBe(false);
+    expect(applyValue(tens, 5, "3").rejected).toBe(true);
+  });
+
+  it("four 10% blocks labelled 28 bananas split into four equal groups of 7", () => {
+    const stack = { blocks: [10, 10, 10, 10], label: "28" } as const;
+    const facts = stackFacts([stack]);
+    expect(facts).toEqual([{ percent: 40, value: 28 }]);
+    expect(splitPlan(stack.blocks)).toEqual({ kind: "equal", size: 10, count: 4 });
+
+    const empty = { values: {}, standard: null };
+    expect(applyValue(empty, 10, "6", facts).rejected).toBe(true);
+    const right = applyValue(empty, 10, "7", facts);
+    expect(right).toEqual({ values: { 10: "7" }, standard: 10, rejected: false });
+    expect(stripValue(stack.blocks, right.values)).toBe(28);
+  });
+
+  it("a stack of different block sizes cannot be split into equal groups", () => {
+    expect(splitPlan([25, 10, 5])).toEqual({ kind: "mixed" });
+    expect(splitPlan([])).toBeNull();
+  });
+
+  it("refuses a stack label that does not match what is already known", () => {
+    const state = { values: { 10: "7" }, standard: 10 } as const;
+    expect(conflictWith(state, [], 40, 30)).toEqual({ percent: 10, value: 7 });
+    expect(conflictWith(state, [], 40, 28)).toBeNull();
+    const none = { values: {}, standard: null };
+    expect(conflictWith(none, [{ percent: 40, value: 28 }], 20, 15)).toEqual({
+      percent: 40,
+      value: 28,
+    });
+    expect(conflictWith(none, [], 40, 28)).toBeNull();
   });
 });

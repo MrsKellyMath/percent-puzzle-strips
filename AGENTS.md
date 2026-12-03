@@ -36,3 +36,4 @@ use the editor.
 - Each block size has its own `--block-<size>` color token in `src/styles.css`. Why: sizes must stay visually distinct and restylable in one place.
 - Challenge rules (making questions, hints, answer checking) live in `src/lib/challenges.ts` with tests in `src/test/challenges.test.ts`; `ChallengePanel` only renders. Why: same reason as the percent maths.
 - Hints and feedback never state the answer or a block's value beyond the given fact. Why: students must do the working-out themselves.
+- A label typed on a whole stack is a fact checked by the same rules in `src/lib/percent-strips.ts` as block values, and is cleared when its stack's blocks change. Why: a label only describes the blocks it was typed for, and nothing on screen may contradict the starting number.
