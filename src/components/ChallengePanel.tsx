@@ -17,13 +17,18 @@ import { cn } from "@/lib/utils";
 const LEVELS: { level: Level; name: string; about: string }[] = [
   { level: 1, name: "Find a benchmark", about: "Start from 100% and find one block." },
   { level: 2, name: "Join blocks", about: "Start from 100% and build a new percent." },
-  { level: 3, name: "Start from a part", about: "Start from a smaller block." },
+  { level: 3, name: "Start from a part", about: "Start from a smaller block or a stack of blocks." },
+  { level: 4, name: "Find the percent", about: "You know the part and the whole. Find the percent." },
 ];
 
 function feedback(c: Challenge, result: AnswerResult): string {
   switch (result) {
     case "correct":
-      return `Yes! ${c.targetPct}% of the ${c.unit} is ${c.answer} ${c.unit}.`;
+      return c.kind === "percent"
+        ? `Yes! ${c.targetValue} ${c.unit} is ${c.targetPct}% of the ${c.unit}.`
+        : `Yes! ${c.targetPct}% of the ${c.unit} is ${c.answer} ${c.unit}.`;
+    case "amount":
+      return `That is a number of ${c.unit}. The question asks for a percent.`;
     case "empty":
       return "Type your answer in the box first.";
     case "blocks":
@@ -129,7 +134,9 @@ export function ChallengePanel({ challenge, valueState, onChallenge }: Props) {
                   }}
                   className="block h-10 w-28 rounded-md border border-input bg-background px-3 text-base font-normal focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden disabled:opacity-70"
                 />
-                <span className="font-normal text-muted-foreground">{challenge.unit}</span>
+                <span className="font-normal text-muted-foreground">
+                  {challenge.kind === "percent" ? "%" : challenge.unit}
+                </span>
               </span>
             </label>
             {done ? (
