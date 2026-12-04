@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Check, Lightbulb, X } from "lucide-react";
 
+import { PlaceValueHelp } from "@/components/PlaceValueHelp";
 import { Button } from "@/components/ui/button";
 import {
   checkAnswer,
@@ -12,13 +13,22 @@ import {
   type Level,
 } from "@/lib/challenges";
 import { cleanInput, type ValueState } from "@/lib/percent-strips";
+import { shiftHelp } from "@/lib/place-value";
 import { cn } from "@/lib/utils";
 
 const LEVELS: { level: Level; name: string; about: string }[] = [
   { level: 1, name: "Find a benchmark", about: "Start from 100% and find one block." },
   { level: 2, name: "Join blocks", about: "Start from 100% and build a new percent." },
-  { level: 3, name: "Start from a part", about: "Start from a smaller block or a stack of blocks." },
-  { level: 4, name: "Find the percent", about: "You know the part and the whole. Find the percent." },
+  {
+    level: 3,
+    name: "Start from a part",
+    about: "Start from a smaller block or a stack of blocks.",
+  },
+  {
+    level: 4,
+    name: "Find the percent",
+    about: "You know the part and the whole. Find the percent.",
+  },
 ];
 
 function feedback(c: Challenge, result: AnswerResult): string {
@@ -55,6 +65,7 @@ export function ChallengePanel({ challenge, valueState, onChallenge }: Props) {
   const [result, setResult] = useState<AnswerResult | null>(null);
   const [hintCount, setHintCount] = useState(0);
   const [solved, setSolved] = useState(0);
+  const [shiftOpen, setShiftOpen] = useState(false);
 
   const begin = (level: Level | null) => {
     setAnswer("");
@@ -65,6 +76,15 @@ export function ChallengePanel({ challenge, valueState, onChallenge }: Props) {
 
   const hints = challenge ? hintsFor(challenge) : [];
   const done = result === "correct";
+  // A wrong answer for 10% or 1% offers the place value chart for dividing by 10 or 100.
+  const shift =
+    challenge?.kind === "amount"
+      ? shiftHelp(challenge.targetPct, [
+          { percent: challenge.givenPct, value: challenge.givenValue },
+        ])
+      : null;
+  const wrong =
+    result !== null && result !== "correct" && result !== "empty" && result !== "blocks";
 
   return (
     <section
@@ -119,6 +139,9 @@ export function ChallengePanel({ challenge, valueState, onChallenge }: Props) {
               const next = checkAnswer(challenge, answer, valueState);
               if (next === "correct") setSolved((n) => n + 1);
               setResult(next);
+              setShiftOpen(
+                shift !== null && next !== "correct" && next !== "empty" && next !== "blocks",
+              );
             }}
           >
             <label className="text-sm font-semibold">
@@ -176,6 +199,26 @@ export function ChallengePanel({ challenge, valueState, onChallenge }: Props) {
           >
             {result ? feedback(challenge, result) : ""}
           </p>
+
+          {shift && wrong && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-2"
+                data-testid="open-place-value"
+                onClick={() => setShiftOpen(true)}
+              >
+                Show me the digits moving
+              </Button>
+              <PlaceValueHelp
+                help={shift}
+                unit={challenge.unit}
+                open={shiftOpen}
+                onOpenChange={setShiftOpen}
+              />
+            </>
+          )}
 
           {hintCount > 0 && (
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm" data-testid="challenge-hints">

@@ -1,7 +1,15 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { Eye, EyeOff, Plus, RotateCcw, Trash2, Undo2, X } from "lucide-react";
+import { CircleAlert, Eye, EyeOff, Plus, RotateCcw, Trash2, Undo2, X } from "lucide-react";
 
 import { ChallengePanel } from "@/components/ChallengePanel";
+import { PlaceValueChart, placeValueExplanation } from "@/components/PlaceValueHelp";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { questionText, type Challenge } from "@/lib/challenges";
 import {
@@ -19,6 +27,7 @@ import {
   type Benchmark,
   type ValueState,
 } from "@/lib/percent-strips";
+import { shiftHelp, type ShiftHelp } from "@/lib/place-value";
 import { cn } from "@/lib/utils";
 
 const BLOCK_STYLE: Record<Benchmark, string> = {
@@ -50,7 +59,20 @@ export function PercentStrips() {
   const [unit, setUnit] = useState("cookies");
   const [valueState, setValueState] = useState<ValueState>({ values: {}, standard: null });
   const { values, standard } = valueState;
-  const [valueError, setValueError] = useState<string | null>(null);
+  const [valueError, setValueErrorText] = useState<string | null>(null);
+  // A wrong 10% or 1% value also shows the place value chart for dividing by 10 or 100.
+  const [shift, setShift] = useState<ShiftHelp | null>(null);
+  // The block to open for typing again when the message is closed with "Try again".
+  const [retry, setRetry] = useState<{ pct: Benchmark; key: string } | null>(null);
+  const setValueError = (
+    text: string | null,
+    help: ShiftHelp | null = null,
+    again: { pct: Benchmark; key: string } | null = null,
+  ) => {
+    setValueErrorText(text);
+    setShift(help);
+    setRetry(again);
+  };
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [strips, setStrips] = useState<Strip[]>([{ id: 1, blocks: [], label: "" }]);
   const [showTotals, setShowTotals] = useState(true);
@@ -104,6 +126,14 @@ export function PercentStrips() {
       const clash = typed === null ? null : conflictWith(valueState, facts, editing.pct, typed);
       setValueError(
         `${editing.draft} doesn't work on a ${editing.pct}% block.${clash ? ` You said ${clash.percent}% is ${clash.value} ${unit}.` : ""} Work out what ${editing.pct}% must be and try again.`,
+        shiftHelp(editing.pct, [
+          ...BENCHMARKS.flatMap((b) => {
+            const value = parseValue(values[b]);
+            return value === null ? [] : [{ percent: b, value }];
+          }),
+          ...facts,
+        ]),
+        { pct: editing.pct, key: editing.key },
       );
       return;
     }
@@ -310,6 +340,7 @@ export function PercentStrips() {
         {isEditing && (
           <input
             autoFocus
+            data-block-input
             inputMode="decimal"
             aria-label={`Value of each ${pct}% block`}
             value={editing.draft}
@@ -334,8 +365,8 @@ export function PercentStrips() {
             Percent Strips
           </h1>
           <p className="mt-1 max-w-xl text-sm text-muted-foreground sm:text-base">
-            Type what you know on a block. Work out the other blocks. Then join blocks to build
-            any percent.
+            Type what you know on a block. Work out the other blocks. Then join blocks to build any
+            percent.
           </p>
         </div>
         <div className="flex items-end gap-2">
@@ -360,8 +391,8 @@ export function PercentStrips() {
           Benchmark blocks
         </h2>
         <p className="text-sm text-muted-foreground">
-          Tap a block to type its value. Every block of the same size shows it. The first number
-          you type is your starting number, and every other block has to match it.
+          Tap a block to type its value. Every block of the same size shows it. The first number you
+          type is your starting number, and every other block has to match it.
         </p>
         {standard !== null ? (
           <p className="mt-1 text-sm font-semibold" data-testid="starting-number">
@@ -399,8 +430,7 @@ export function PercentStrips() {
           <div className="w-20 shrink-0 sm:hidden">{block(5, "5-zoom", "5% block, zoomed in")}</div>
           <div className="w-20 shrink-0">{block(1, "1-zoom", "1% block, zoomed in")}</div>
           <p className="ml-1 min-w-0 text-sm text-muted-foreground">
-            Tiny blocks are zoomed in here. Type on one, and drag it (or its row above) to a
-            strip.
+            Tiny blocks are zoomed in here. Type on one, and drag it (or its row above) to a strip.
           </p>
         </div>
       </section>
@@ -412,9 +442,9 @@ export function PercentStrips() {
               Build a percent
             </h2>
             <p className="text-sm text-muted-foreground">
-              Drag blocks onto a strip to join them. If you know what a whole stack is worth,
-              type it on the stack's label. Tap a block on a strip to type its value, and drag it
-              off the strip to take it away.
+              Drag blocks onto a strip to join them. If you know what a whole stack is worth, type
+              it on the stack's label. Tap a block on a strip to type its value, and drag it off the
+              strip to take it away.
             </p>
             {challenge && (
               <p className="mt-1 text-sm font-semibold" data-testid="challenge-reminder">
@@ -461,7 +491,8 @@ export function PercentStrips() {
                     {showTotals && strip.blocks.length > 0 && (
                       <span className="text-muted-foreground">
                         {" "}
-                        = <span className="text-foreground">{total ?? labelValue ?? "?"}</span> {unit}
+                        = <span className="text-foreground">{total ?? labelValue ?? "?"}</span>{" "}
+                        {unit}
                       </span>
                     )}
                   </p>
@@ -567,7 +598,9 @@ export function PercentStrips() {
                 )}
 
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 px-3">
-                  <span className="text-xs font-semibold text-muted-foreground">Or tap to add:</span>
+                  <span className="text-xs font-semibold text-muted-foreground">
+                    Or tap to add:
+                  </span>
                   {BENCHMARKS.filter((b) => b !== 100).map((pct) => (
                     <button
                       key={pct}
@@ -594,29 +627,60 @@ export function PercentStrips() {
           <Button
             variant="outline"
             className="mt-4"
-            onClick={() => setStrips((all) => [...all, { id: nextId.current++, blocks: [], label: "" }])}
+            onClick={() =>
+              setStrips((all) => [...all, { id: nextId.current++, blocks: [], label: "" }])
+            }
           >
             <Plus /> Add another strip
           </Button>
         )}
       </section>
 
-      {valueError && (
-        <div
-          role="alert"
-          className="fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-xl grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-lg bg-destructive px-4 py-3 text-sm font-semibold text-destructive-foreground shadow-xl"
+      <Dialog open={valueError !== null} onOpenChange={(open) => !open && setValueError(null)}>
+        <DialogContent
+          data-testid="value-message"
+          // Focus the pop-up itself: the Enter that typed the number must not press a button.
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            if (e.currentTarget instanceof HTMLElement) e.currentTarget.focus();
+          }}
+          // "Try again" opens the block for typing, so focus goes to its box, not back to the page.
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            document.querySelector<HTMLInputElement>("[data-block-input]")?.focus();
+          }}
+          className="max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-xl gap-4 overflow-y-auto rounded-xl border-4 border-destructive bg-card p-4 sm:p-6"
         >
-          <p className="min-w-0">{valueError}</p>
-          <button
-            type="button"
-            aria-label="Close message"
-            onClick={() => setValueError(null)}
-            className="shrink-0 rounded-sm focus-visible:ring-3 focus-visible:ring-current focus-visible:outline-hidden"
+          <DialogHeader className="text-left">
+            <DialogTitle className="flex items-center gap-2 pr-6 font-display text-2xl text-destructive">
+              <CircleAlert className="size-7 shrink-0" />
+              {retry ? "That number doesn't fit" : "Heads up"}
+            </DialogTitle>
+            <DialogDescription className="text-base font-semibold text-foreground">
+              {valueError}
+            </DialogDescription>
+          </DialogHeader>
+          {shift && (
+            <div className="rounded-lg bg-accent p-3">
+              <p className="mb-2 text-sm">
+                <span className="font-display text-base font-semibold">Need help? </span>
+                {placeValueExplanation(shift, unit)}
+              </p>
+              <PlaceValueChart help={shift} unit={unit} />
+            </div>
+          )}
+          <Button
+            className="h-11 justify-self-end px-6 text-base"
+            onClick={() => {
+              const again = retry;
+              setValueError(null);
+              if (again) setEditing({ ...again, draft: values[again.pct] ?? "" });
+            }}
           >
-            <X className="size-5" />
-          </button>
-        </div>
-      )}
+            {retry ? "Try again" : "OK"}
+          </Button>
+        </DialogContent>
+      </Dialog>
 
       {drag && (
         <div

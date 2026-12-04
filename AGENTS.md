@@ -35,5 +35,7 @@ use the editor.
 - Block widths are plain percentages of one shared full-width container, with no flex gap. Why: gaps or side padding break the proportions between the wall and the strips.
 - Each block size has its own `--block-<size>` color token in `src/styles.css`. Why: sizes must stay visually distinct and restylable in one place.
 - Challenge rules (making questions, hints, answer checking) live in `src/lib/challenges.ts` with tests in `src/test/challenges.test.ts`; `ChallengePanel` only renders. Why: same reason as the percent maths.
-- Hints and feedback never state the answer or a block's value beyond the given fact. Why: students must do the working-out themselves.
+- Hints and feedback never state the answer or a block's value beyond the given fact. The place value pop-up may show the digits in their new places, but never writes the result out as a number in text. Why: students must do the working-out themselves.
+- A rejected block value or stack label is shown in the centered `Dialog` in `PercentStrips`, never in a fixed bar or toast. Why: messages at the screen edge were missed by students.
+- Place value maths (when the chart is offered, where digits sit) lives in `src/lib/place-value.ts` with tests in `src/test/place-value.test.ts`; `PlaceValueHelp` only renders. Why: same reason as the percent maths.
 - A label typed on a whole stack is a fact checked by the same rules in `src/lib/percent-strips.ts` as block values, and is cleared when its stack's blocks change. Why: a label only describes the blocks it was typed for, and nothing on screen may contradict the starting number.
