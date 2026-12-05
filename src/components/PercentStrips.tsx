@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { CircleAlert, Eye, EyeOff, Plus, RotateCcw, Trash2, Undo2, X } from "lucide-react";
 
+import mathLabLogo from "@/assets/mrs-kellys-math-lab.svg.asset.json";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { PlaceValueChart, placeValueExplanation } from "@/components/PlaceValueHelp";
 import {
@@ -359,6 +360,13 @@ export function PercentStrips() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
+      <img
+        src={mathLabLogo.url}
+        alt="Mrs. Kelly's Math Lab"
+        width={330}
+        height={96}
+        className="mb-5 h-auto w-[220px] max-w-full sm:w-[247.5px]"
+      />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">

@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Shared brand artwork is imported through this project's own asset pointer, not another project's URL. Why: logo assets must resolve independently on this site's preview and published pages.
 - Percent maths (totals, the 100% cap, input cleaning) lives in `src/lib/percent-strips.ts` with tests in `src/test/percent-strips.test.ts`; components only render. Why: the rules stay testable without a browser.
 - Block values are stored once per block size, never per block. Why: every block of one size must always show the same value.
 - Block widths are plain percentages of one shared full-width container, with no flex gap. Why: gaps or side padding break the proportions between the wall and the strips.
