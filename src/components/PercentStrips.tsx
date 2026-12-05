@@ -360,13 +360,19 @@ export function PercentStrips() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
-      <img
-        src={mathLabLogo.url}
-        alt="Mrs. Kelly's Math Lab"
-        width={330}
-        height={96}
-        className="mb-5 h-auto w-[220px] max-w-full sm:w-[247.5px]"
-      />
+      <a
+        href="https://mrs-kellys-math-toolbox.lovable.app/"
+        aria-label="Mrs. Kelly's Math Lab — Math Toolbox"
+        className="mb-5 block w-fit max-w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+      >
+        <img
+          src={mathLabLogo.url}
+          alt="Mrs. Kelly's Math Lab"
+          width={330}
+          height={96}
+          className="h-auto w-[220px] max-w-full sm:w-[247.5px]"
+        />
+      </a>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
