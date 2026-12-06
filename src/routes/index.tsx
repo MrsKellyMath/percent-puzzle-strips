@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { PercentStrips } from "@/components/PercentStrips";
 
-const title = "Percent Strips — a percentage number sense manipulative";
+const title = "Percentages Lab — a percentage number sense manipulative";
 const description =
   "Colorful, proportional 50%, 25%, 10% and 1% blocks. Type what you know, work out the rest, and join blocks to build any percent.";
 

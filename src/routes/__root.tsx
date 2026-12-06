@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Percent Strips" },
+      { title: "Percentages Lab" },
       { name: "description", content: "A hands-on manipulative for building percentage number sense with benchmark blocks." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Percent Strips" },
+      { property: "og:title", content: "Percentages Lab" },
       { property: "og:description", content: "A hands-on manipulative for building percentage number sense with benchmark blocks." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

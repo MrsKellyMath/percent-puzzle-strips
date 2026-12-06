@@ -361,8 +361,8 @@ export function PercentStrips() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
       <a
-        href="https://mrs-kellys-math-toolbox.lovable.app/"
-        aria-label="Mrs. Kelly's Math Lab — Math Toolbox"
+        href="https://mrskellymath.com"
+        aria-label="Mrs. Kelly's Math Lab — launcher"
         className="mb-5 block w-fit max-w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
       >
         <img
@@ -376,7 +376,7 @@ export function PercentStrips() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            Percent Strips
+            Percentages Lab
           </h1>
           <p className="mt-1 max-w-xl text-sm text-muted-foreground sm:text-base">
             Type what you know on a block. Work out the other blocks. Then join blocks to build any
