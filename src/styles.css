@@ -84,6 +84,7 @@
   --color-block-5-foreground: var(--block-5-foreground);
   --color-block-1: var(--block-1);
   --color-block-1-foreground: var(--block-1-foreground);
+  --color-ratio-used: var(--ratio-used);
 }
 
 :root {
@@ -133,6 +134,8 @@
   --block-5-foreground: oklch(0.22 0.05 240);
   --block-1: oklch(0.52 0.21 325);
   --block-1-foreground: oklch(0.985 0.01 85);
+  /* Green for the ratio table columns a strip joins. */
+  --ratio-used: oklch(0.68 0.15 165);
 }
 
 .dark {

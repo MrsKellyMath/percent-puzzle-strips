@@ -1,8 +1,9 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { CircleAlert, Eye, EyeOff, Plus, RotateCcw, Trash2, Undo2, X } from "lucide-react";
+import { CircleAlert, Eye, EyeOff, Plus, RotateCcw, Table2, Trash2, Undo2, X } from "lucide-react";
 
 import mathLabLogo from "@/assets/mrs-kellys-math-lab.svg.asset.json";
 import { ChallengePanel } from "@/components/ChallengePanel";
+import { RatioTableConnection } from "@/components/RatioTableConnection";
 import { PlaceValueChart, placeValueExplanation } from "@/components/PlaceValueHelp";
 import {
   Dialog,
@@ -77,6 +78,7 @@ export function PercentStrips() {
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [strips, setStrips] = useState<Strip[]>([{ id: 1, blocks: [], label: "" }]);
   const [showTotals, setShowTotals] = useState(true);
+  const [showRatio, setShowRatio] = useState(false);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [notice, setNotice] = useState<{ stripId: number; text: string } | null>(null);
@@ -466,10 +468,21 @@ export function PercentStrips() {
               </p>
             )}
           </div>
-          <Button variant="outline" size="sm" onClick={() => setShowTotals((s) => !s)}>
-            {showTotals ? <EyeOff /> : <Eye />}
-            {showTotals ? "Hide totals" : "Show totals"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant={showRatio ? "default" : "outline"}
+              size="sm"
+              aria-pressed={showRatio}
+              onClick={() => setShowRatio((s) => !s)}
+            >
+              <Table2 />
+              {showRatio ? "Hide Ratio Table Connection" : "Show Ratio Table Connection"}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setShowTotals((s) => !s)}>
+              {showTotals ? <EyeOff /> : <Eye />}
+              {showTotals ? "Hide totals" : "Show totals"}
+            </Button>
+          </div>
         </div>
 
         <div className="mt-3 space-y-4">
@@ -648,6 +661,15 @@ export function PercentStrips() {
             <Plus /> Add another strip
           </Button>
         )}
+
+        <RatioTableConnection
+          open={showRatio}
+          values={values}
+          standard={standard}
+          strips={strips}
+          unit={unit}
+          showTotals={showTotals}
+        />
       </section>
 
       <Dialog open={valueError !== null} onOpenChange={(open) => !open && setValueError(null)}>
