@@ -36,9 +36,8 @@ export function puzzleFor(
   target: number,
   rand: () => number,
 ): RatioPuzzle | null {
-  const tens = Math.floor(target / 10);
-  const ones = target % 10;
-  if (target <= 10 || target >= 100 || ones === 0) return null;
+  // 25% on its own would be a one-column puzzle.
+  if (target <= 10 || target >= 100 || target % 10 === 0 || target === 25) return null;
 
   const tiles = new Map<number, { tile: Benchmark; tiles: number }>([[100, { tile: 100, tiles: 1 }]]);
   const recipe: number[] = [];
@@ -53,13 +52,19 @@ export function puzzleFor(
     }
   };
 
-  let rest = tens;
-  if (tens >= 5 && (tens === 5 || rand() < 0.5)) {
+  let rest = target;
+  // 75% is always half plus a quarter; 50-something always starts from half.
+  if (rest >= 50 && (rest < 60 || rest === 75 || rand() < 0.5)) {
     use(50, 1);
-    rest -= 5;
+    rest -= 50;
   }
-  if (rest > 0) use(10, rest);
-  let left = ones;
+  // A quarter is half of 50%, so it is a block to build with as well.
+  if (rest >= 25 && rest < 50 && (target === 75 || rand() < 0.5)) {
+    use(25, 1);
+    rest -= 25;
+  }
+  if (rest >= 10) use(10, Math.floor(rest / 10));
+  let left = rest % 10;
   if (left >= 5) {
     use(5, 1);
     left -= 5;
@@ -67,7 +72,8 @@ export function puzzleFor(
   if (left > 0) use(1, left);
 
   // Extra benchmark columns nobody needs, so there is always something to leave out.
-  for (const extra of [50, 5, 10, 1] as const) {
+  const extras = rand() < 0.5 ? ([25, 50, 5, 10, 1] as const) : ([50, 5, 25, 10, 1] as const);
+  for (const extra of extras) {
     if (tiles.size >= 5 && !(tiles.size === 5 && rand() >= 0.5)) break;
     if (!tiles.has(extra)) tiles.set(extra, { tile: extra, tiles: 1 });
   }
@@ -107,10 +113,14 @@ export function promptText(puzzle: RatioPuzzle): string {
   return `100% = ${puzzle.base}. Build ${puzzle.target}% of ${puzzle.base}.`;
 }
 
-/** The column a column was built from: the single block for a stack, otherwise 100%. */
+/**
+ * The column a column was built from: the single block for a stack, 50% for 25%
+ * (cut in half) when the table has it, otherwise 100%.
+ */
 export function sourceOf(puzzle: RatioPuzzle, percent: number): number {
   const column = puzzle.columns.find((c) => c.percent === percent);
-  return column && column.tiles > 1 ? column.tile : 100;
+  if (column && column.tiles > 1) return column.tile;
+  return percent === 25 && puzzle.columns.some((c) => c.percent === 50) ? 50 : 100;
 }
 
 /** True when the number typed for a missing column is right. */

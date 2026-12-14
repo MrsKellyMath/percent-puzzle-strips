@@ -6,6 +6,7 @@ import {
   checkPuzzle,
   makePuzzle,
   puzzleFor,
+  sourceOf,
 } from "@/lib/ratio-puzzles";
 
 const example = () => {
@@ -59,6 +60,25 @@ describe("ratio table puzzles", () => {
       // There is always a column to leave out besides 100%.
       expect(percents.some((p) => p !== 100 && !puzzle.recipe.includes(p))).toBe(true);
     }
+  });
+
+  it("builds 75% from the 50% and 25% blocks, with 25% found by halving 50%", () => {
+    for (const r of [0, 0.3, 0.7, 0.99]) {
+      const puzzle = puzzleFor(1, 240, 75, () => r);
+      expect(puzzle?.recipe).toEqual([50, 25]);
+      expect(puzzle?.columns.find((c) => c.percent === 25)?.value).toBe(60);
+      if (puzzle) expect(sourceOf(puzzle, 25)).toBe(50);
+    }
+  });
+
+  it("uses 25% as a building block in other puzzles too", () => {
+    expect(puzzleFor(1, 200, 35, () => 0.2)?.recipe).toEqual([25, 10]);
+    expect(puzzleFor(1, 200, 76, () => 0.2)?.recipe).toEqual([50, 25, 1]);
+    let withQuarter = 0;
+    for (let i = 0; i < 300; i++) {
+      if (makePuzzle(1).columns.some((c) => c.percent === 25)) withQuarter++;
+    }
+    expect(withQuarter).toBeGreaterThan(60);
   });
 
   it("level 2 hides 1 or 2 values, never the 100% column, and checks what is typed", () => {
