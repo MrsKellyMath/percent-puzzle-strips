@@ -1,8 +1,8 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { CircleAlert, Eye, EyeOff, Plus, RotateCcw, Table2, Trash2, Undo2, X } from "lucide-react";
 
-import mathLabLogo from "@/assets/mrs-kellys-math-lab.svg.asset.json";
 import { ChallengePanel } from "@/components/ChallengePanel";
+import { MathLabLogo } from "@/components/MathLabLogo";
 import { RatioTableConnection } from "@/components/RatioTableConnection";
 import { PlaceValueChart, placeValueExplanation } from "@/components/PlaceValueHelp";
 import {
@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { BLOCK_STYLE } from "@/lib/block-style";
 import { questionText, type Challenge } from "@/lib/challenges";
 import {
   BENCHMARKS,
@@ -31,15 +32,6 @@ import {
 } from "@/lib/percent-strips";
 import { shiftHelp, type ShiftHelp } from "@/lib/place-value";
 import { cn } from "@/lib/utils";
-
-const BLOCK_STYLE: Record<Benchmark, string> = {
-  100: "bg-block-100 text-block-100-foreground",
-  50: "bg-block-50 text-block-50-foreground",
-  25: "bg-block-25 text-block-25-foreground",
-  10: "bg-block-10 text-block-10-foreground",
-  5: "bg-block-5 text-block-5-foreground",
-  1: "bg-block-1 text-block-1-foreground",
-};
 
 const WALL_ROWS = [100, 50, 25, 10, 5] as const;
 
@@ -362,19 +354,7 @@ export function PercentStrips() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
-      <a
-        href="https://mrskellymath.com"
-        aria-label="Mrs. Kelly's Math Lab — launcher"
-        className="mb-5 block w-fit max-w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-      >
-        <img
-          src={mathLabLogo.url}
-          alt="Mrs. Kelly's Math Lab"
-          width={330}
-          height={96}
-          className="h-auto w-[220px] max-w-full sm:w-[247.5px]"
-        />
-      </a>
+      <MathLabLogo />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">

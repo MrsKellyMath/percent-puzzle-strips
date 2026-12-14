@@ -1,13 +1,13 @@
 import { useId, useState } from "react";
 
+import { RATIO_COL, RATIO_HEAD, RATIO_TARGET, RatioTableGrid } from "@/components/RatioTableGrid";
 import { buildRatioTable, orderColumns, type RatioStrip } from "@/lib/ratio-table";
 import type { Benchmark, BlockValues } from "@/lib/percent-strips";
-import { cn } from "@/lib/utils";
 
-// Fixed widths so the arrows can be drawn exactly above their columns.
-const HEAD = 116;
-const COL = 84;
-const TARGET = 132;
+// The table's fixed widths, so the arrows can be drawn exactly above their columns.
+const HEAD = RATIO_HEAD;
+const COL = RATIO_COL;
+const TARGET = RATIO_TARGET;
 const ARROWS_HEIGHT = 66;
 
 type Props = {
@@ -129,89 +129,22 @@ export function RatioTableConnection({ open, values, standard, strips, unit, sho
               ))}
             </ul>
 
-            <table
-              className="table-fixed border-separate border-spacing-0 text-center"
-              style={{ width }}
-            >
-              <colgroup>
-                <col style={{ width: HEAD }} />
-                {columns.map((c) => (
-                  <col key={c.percent} style={{ width: COL }} />
-                ))}
-                {targets.map((t) => (
-                  <col key={t.strip} style={{ width: TARGET }} />
-                ))}
-              </colgroup>
-              <tbody>
-                <tr>
-                  <th
-                    scope="row"
-                    className="rounded-tl-md border border-border bg-muted px-2 py-2 text-left text-sm font-bold"
-                  >
-                    Percent (%)
-                  </th>
-                  {columns.map((c) => (
-                    <td
-                      key={c.percent}
-                      data-testid={`ratio-col-${c.percent}`}
-                      data-used={c.used}
-                      className={cn(
-                        "border border-l-0 border-border px-1 py-2 font-display text-lg font-semibold",
-                        c.used &&
-                          "border-ratio-used bg-ratio-used/30 ring-2 ring-ratio-used ring-inset",
-                      )}
-                    >
-                      {c.percent}%
-                    </td>
-                  ))}
-                  {targets.map((t) => (
-                    <td
-                      key={t.strip}
-                      data-testid={`ratio-target-${t.strip}`}
-                      className="border-y-2 border-r-2 border-l-4 border-primary bg-accent px-1 py-1 font-display text-lg leading-tight font-semibold"
-                    >
-                      <span className="block font-sans text-[11px] leading-tight font-bold tracking-wide text-muted-foreground uppercase">
-                        Combined Target{strips.length > 1 ? ` (strip ${t.strip})` : ""}
-                      </span>
-                      {t.percent}%
-                      <span className="block font-sans text-[11px] leading-tight font-semibold text-muted-foreground">
-                        {t.parts.map((p) => `${p}%`).join(" + ")}
-                      </span>
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <th
-                    scope="row"
-                    className="rounded-bl-md border border-t-0 border-border bg-muted px-2 py-2 text-left text-sm font-bold break-words"
-                  >
-                    Value{unit ? ` (${unit})` : ""}
-                  </th>
-                  {columns.map((c) => (
-                    <td
-                      key={c.percent}
-                      data-testid={`ratio-value-${c.percent}`}
-                      className={cn(
-                        "border border-t-0 border-l-0 border-border px-1 py-2 font-display text-lg font-semibold",
-                        c.used &&
-                          "border-ratio-used bg-ratio-used/30 ring-2 ring-ratio-used ring-inset",
-                      )}
-                    >
-                      {shown(c.value, c.computed)}
-                    </td>
-                  ))}
-                  {targets.map((t) => (
-                    <td
-                      key={t.strip}
-                      data-testid={`ratio-target-value-${t.strip}`}
-                      className="border-r-2 border-b-2 border-l-4 border-primary bg-accent px-1 py-2 font-display text-lg font-semibold"
-                    >
-                      {shown(t.value, t.computed)}
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
+            <RatioTableGrid
+              unit={unit}
+              columns={columns.map((c) => ({
+                id: c.percent,
+                percent: c.percent,
+                used: c.used,
+                value: shown(c.value, c.computed),
+              }))}
+              targets={targets.map((t) => ({
+                id: t.strip,
+                caption: `Combined Target${strips.length > 1 ? ` (strip ${t.strip})` : ""}`,
+                percent: t.percent,
+                parts: t.parts.map((p) => `${p}%`).join(" + "),
+                value: shown(t.value, t.computed),
+              }))}
+            />
           </div>
         </div>
       )}

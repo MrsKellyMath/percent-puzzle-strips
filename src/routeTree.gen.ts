@@ -10,33 +10,43 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RatioTablePuzzlesRouteImport } from './routes/ratio-table-puzzles'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RatioTablePuzzlesRoute = RatioTablePuzzlesRouteImport.update({
+  id: '/ratio-table-puzzles',
+  path: '/ratio-table-puzzles',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ratio-table-puzzles': typeof RatioTablePuzzlesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ratio-table-puzzles': typeof RatioTablePuzzlesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ratio-table-puzzles': typeof RatioTablePuzzlesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/ratio-table-puzzles'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/ratio-table-puzzles'
+  id: '__root__' | '/' | '/ratio-table-puzzles'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  RatioTablePuzzlesRoute: typeof RatioTablePuzzlesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +58,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ratio-table-puzzles': {
+      id: '/ratio-table-puzzles'
+      path: '/ratio-table-puzzles'
+      fullPath: '/ratio-table-puzzles'
+      preLoaderRoute: typeof RatioTablePuzzlesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RatioTablePuzzlesRoute: RatioTablePuzzlesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
