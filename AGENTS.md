@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Browser and Apple touch icons are local files in public/ referenced by the root head; never restore the template favicon.ico. Why: all tabs use the Math Lab brand instead of the Lovable heart.
 - Shared brand artwork is imported through this project's own asset pointer, not another project's URL. Why: logo assets must resolve independently on this site's preview and published pages.
 - Percent maths (totals, the 100% cap, input cleaning) lives in `src/lib/percent-strips.ts` with tests in `src/test/percent-strips.test.ts`; components only render. Why: the rules stay testable without a browser.
 - Block values are stored once per block size, never per block. Why: every block of one size must always show the same value.
