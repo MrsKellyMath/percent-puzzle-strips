@@ -5,4 +5,4 @@
 - [x] Confirm the domain becomes connected.
 - [x] Replace the browser icon and add the Apple touch icon; remove the old icon.
 - [x] Check the icons.
-- [ ] Request publishing.
+- [x] Request publishing.
